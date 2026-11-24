@@ -17,6 +17,7 @@
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);background:
     radial-gradient(90% 60% at 15% 0%, rgba(138,124,255,.28), transparent 60%),
     radial-gradient(70% 50% at 100% 30%, rgba(255,95,150,.14), transparent 60%),
@@ -40,6 +41,8 @@
   .codebox code{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;font:14px/1.4 ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
   .codebox button{font:inherit;font-weight:700;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:0 16px;cursor:pointer}
   .how{color:var(--muted);font-size:14px;margin:8px 0 0}
+  .note{color:var(--muted);font-size:14px;margin:4px 0 12px}
+  .card .ghost{margin:0 0 10px}
   footer{color:var(--muted);font-size:14px;text-align:center;margin-top:28px}
   footer a{color:var(--muted)}
 </style>
@@ -53,11 +56,13 @@
     <h1 id="title">A friend sent you a puzzle</h1>
     <div class="score" id="score" hidden></div>
     <p class="sub" id="sub"></p>
-    <a class="btn" id="open" href="#">Open in Chip Fire</a>
+    <a class="btn" id="open" href="#" hidden>Open in Chip Fire</a>
+    <a class="btn" id="web" href="#" hidden>Play it in your browser</a>
+    <p class="note" id="appOnly" hidden></p>
     <a class="ghost" id="store" href="#" hidden>Get Chip Fire on the App Store</a>
     <span class="badge" id="soon"><i></i>Coming soon to the App Store</span>
     <div class="codebox"><code id="code"></code><button id="copy" type="button">Copy</button></div>
-    <p class="how">In Chip Fire, open <b>Records &amp; options</b>, paste the code and tap <b>Play it</b>.</p>
+    <p class="how">Have the app? In Chip Fire, open <b>Records &amp; options</b>, paste the code and tap <b>Play it</b>.</p>
   </div>
 
   <div class="card" id="none" hidden>
@@ -84,6 +89,14 @@
   $('shared').hidden = false;
   $('code').textContent = code;
   $('open').href = 'chipfire://play#' + encodeURIComponent(code);
+  var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  $('open').hidden = !apple;                              // the app's own link only works on an iPhone or iPad with Chip Fire
+  // ℤ and ℤ/2ℤ boards and scorecards also open in the free web version
+  var k = 5;
+  if (d) k = d[1] == null ? 5 : +d[1];
+  else { try { var p = code.split('.'), raw = atob(p[p.length - 1].replace(/-/g, '+').replace(/_/g, '/')); k = raw.charCodeAt(1); } catch (e) { k = -1; } }
+  if (k === 0 || k === 2) { $('web').href = 'classroom/#' + code; $('web').hidden = false; if (apple) $('web').className = 'ghost'; }
+  else if (k === 3 || k === 5 || k === 7) { $('appOnly').textContent = 'This one uses ℤ/' + k + 'ℤ, which is in the Chip Fire app for iPhone and iPad.'; $('appOnly').hidden = apple; }
   if (APP_STORE_URL) { $('store').href = APP_STORE_URL; $('store').hidden = false; $('soon').hidden = true; }
   if (d) {
     var mode = MODES[d[1] == null ? 5 : +d[1]], ds = d[2], stars = d[4].split('').reduce(function(a, c){ return a + +c; }, 0);
